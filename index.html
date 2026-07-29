@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An interactive SHA-256 bucketing pipeline visualizer for comparing experiment assignment systems."
+    />
+    <title>Bucket Lab — SHA-256 Assignment Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="#">
+        <span class="brand-mark">#</span>
+        <span>Bucket Lab</span>
+      </a>
+      <div class="header-meta">
+        <span class="status-dot"></span>
+        SHA-256 · deterministic
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Experiment assignment, made inspectable</div>
+        <h1>Same user. Same hash.<br /><em>Different bucket?</em></h1>
+        <p>
+          Walk through every byte of a bucketing decision. Configure two systems,
+          compare their pipelines, and pinpoint exactly where assignments diverge.
+        </p>
+        <div class="hero-actions">
+          <button class="button button-primary" id="calculate-top">Run comparison <span>↘</span></button>
+          <button class="button button-ghost" id="load-mismatch">Load mismatch example</button>
+        </div>
+      </section>
+
+      <section class="shared-input card" aria-labelledby="identity-title">
+        <div class="section-number">00</div>
+        <div class="section-copy">
+          <div class="section-kicker">Shared identity</div>
+          <h2 id="identity-title">Who are we assigning?</h2>
+          <p>The raw identifier is fed into both pipelines before each system applies its own normalization.</p>
+        </div>
+        <label class="field identity-field">
+          <span>Raw unit ID</span>
+          <input id="unit-id" value="User123" spellcheck="false" autocomplete="off" />
+          <small>userID, stableID, or a custom unit</small>
+        </label>
+      </section>
+
+      <section class="comparison-heading">
+        <div>
+          <div class="eyebrow">Pipeline configuration</div>
+          <h2>Two systems, side by side.</h2>
+        </div>
+        <button class="text-button" id="copy-config">Make System B match A <span>→</span></button>
+      </section>
+
+      <section class="systems-grid">
+        <article class="system card system-a" data-system="a">
+          <div class="system-title">
+            <div>
+              <span class="system-label">SYSTEM A</span>
+              <h3>Statsig-style</h3>
+            </div>
+            <span class="system-chip">REFERENCE</span>
+          </div>
+          <div class="config-form"></div>
+        </article>
+
+        <article class="system card system-b" data-system="b">
+          <div class="system-title">
+            <div>
+              <span class="system-label">SYSTEM B</span>
+              <h3>Your implementation</h3>
+            </div>
+            <span class="system-chip">COMPARE</span>
+          </div>
+          <div class="config-form"></div>
+        </article>
+      </section>
+
+      <section class="run-strip">
+        <button class="button button-run" id="calculate">
+          <span class="run-icon">▶</span>
+          Calculate both pipelines
+        </button>
+        <p>Runs locally in your browser. No identifiers leave this page.</p>
+      </section>
+
+      <section id="results" class="results" aria-live="polite">
+        <div class="results-heading">
+          <div>
+            <div class="eyebrow">Calculation trace</div>
+            <h2>Follow the value, step by step.</h2>
+          </div>
+          <div id="match-badge" class="match-badge"></div>
+        </div>
+        <div id="trace" class="trace"></div>
+        <div id="assignment-summary" class="assignment-summary"></div>
+      </section>
+
+      <section class="rules">
+        <div class="rules-intro">
+          <div class="eyebrow">The compatibility contract</div>
+          <h2>Seven details.<br />All must agree.</h2>
+          <p>SHA-256 alone does not make two assignment systems compatible. Every transformation around it is part of the algorithm.</p>
+        </div>
+        <ol class="rule-list">
+          <li><span>01</span><div><strong>Hash function</strong><p>SHA-256 in both systems.</p></div></li>
+          <li><span>02</span><div><strong>Salt value</strong><p>Use the entity’s per-experiment or per-rule salt.</p></div></li>
+          <li><span>03</span><div><strong>Input string layout</strong><p>Order and separator are significant.</p></div></li>
+          <li><span>04</span><div><strong>Unit ID normalization</strong><p>Casing, whitespace, ID choice, and stringification must match.</p></div></li>
+          <li><span>05</span><div><strong>Digest → integer</strong><p>Statsig-style: first 8 bytes, unsigned, big-endian.</p></div></li>
+          <li><span>06</span><div><strong>Modulus</strong><p>10,000 buckets provide 0.01% granularity.</p></div></li>
+          <li><span>07</span><div><strong>Variant mapping</strong><p>Cumulative ranges and group order determine the final assignment.</p></div></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <span>BUCKET LAB / 2026</span>
+      <span>Numbers are computed with BigInt to preserve uint64 precision.</span>
+    </footer>
+  </body>
+</html>
